@@ -18,11 +18,7 @@ public class HangmanModel {
     }
 
     public void iniciarPartida(String nombreJugador, String palabraSecreta) {
-
-        if (nombreJugador == null || nombreJugador.trim().isEmpty()
-                || nombreJugador.contains(",")) {
-            throw new IllegalArgumentException("El nombre debe tener contenido y no incluir comas.");
-        }
+        validarNombreJugador(nombreJugador);
 
         if (palabraSecreta == null || palabraSecreta.trim().isEmpty()) {
             throw new IllegalArgumentException("La palabra secreta no puede estar vacía.");
@@ -47,6 +43,14 @@ public class HangmanModel {
         this.letrasProbadas = new HashSet<>();
         this.errores = 0;
         this.partidaActiva = true;
+    }
+
+    // Se reutiliza antes de leer palabras.txt, sin crear ni modificar una partida.
+    public static void validarNombreJugador(String nombreJugador) {
+        if (nombreJugador == null || nombreJugador.trim().isEmpty()
+                || nombreJugador.contains(",")) {
+            throw new IllegalArgumentException("El nombre debe tener contenido y no incluir comas.");
+        }
     }
 
     // Retorna -1: inactiva, -2: inválida, -3: usada, 0: error, positivo: apariciones.

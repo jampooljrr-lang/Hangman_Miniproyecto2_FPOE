@@ -2,13 +2,17 @@ package com.univalle.hangmangame.controller;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 
 import com.univalle.hangmangame.model.HangmanModel;
+import com.univalle.hangmangame.persistencia.ManejoDatos;
+import java.io.IOException;
 
 public class HangmanController {
 
@@ -36,8 +40,7 @@ public class HangmanController {
     private HangmanModel modelo;
     private Label[] casillas;
 
-    // Temporal: después vendrá de la selección aleatoria de palabras.txt.
-    private static final String PALABRA_DE_PRUEBA = "palabra";
+    private final ManejoDatos manejoDatos = new ManejoDatos();
 
     @FXML
     private void initialize() {
@@ -46,6 +49,8 @@ public class HangmanController {
         // Reservamos espacio desde el inicio para no desplazar el botón Historial.
         hboxCasillas.setMinHeight(40);
         lblResultado.setMinHeight(20);
+        // Los mensajes de archivos pueden ocupar dos líneas.
+        lblMensaje.setMinHeight(40);
         hboxCasillas.setFocusTraversable(true);
         txtNombre.setEditable(true);
         btnNuevaPartida.setDisable(false);
@@ -59,15 +64,22 @@ public class HangmanController {
     @FXML
     private void iniciarNuevaPartida() {
         try {
-            // El Modelo valida el nombre; el Controlador solo muestra el error.
+            String nombreJugador = txtNombre.getText();
+            HangmanModel.validarNombreJugador(nombreJugador);
+            // Primero leemos: si falla, la partida y sus casillas anteriores se conservan.
+            String palabra = manejoDatos.seleccionarPalabra();
             if (modelo == null) {
-                modelo = new HangmanModel(txtNombre.getText(), PALABRA_DE_PRUEBA);
+                modelo = new HangmanModel(nombreJugador, palabra);
             } else {
-                modelo.iniciarPartida(txtNombre.getText(), PALABRA_DE_PRUEBA);
+                modelo.iniciarPartida(nombreJugador, palabra);
             }
         } catch (IllegalArgumentException excepcion) {
             lblMensaje.setText(excepcion.getMessage());
             txtNombre.requestFocus();
+            return;
+        } catch (IOException excepcion) {
+            lblMensaje.setText(excepcion.getMessage());
+            excepcion.printStackTrace();
             return;
         }
 
@@ -144,12 +156,17 @@ public class HangmanController {
     }
 
     private void mostrarResultadoFinal() {
+        String resultado;
         if (modelo.verificarVictoria()) {
+            resultado = "Victoria";
             lblResultado.setText("Victoria. Palabra: " + modelo.getPalabraSecreta());
             lblMensaje.setText("¡Has descubierto la palabra!");
         } else if (modelo.verificarDerrota()) {
+            resultado = "Derrota";
             lblResultado.setText("Derrota. Palabra: " + modelo.getPalabraSecreta());
             lblMensaje.setText("Se agotaron tus intentos.");
+        } else {
+            return;
         }
 
         // Revelamos todas las casillas sin modificar las letras acertadas del Modelo.
@@ -157,13 +174,41 @@ public class HangmanController {
         for (int i = 0; i < casillas.length; i++) {
             casillas[i].setText(String.valueOf(palabraSecreta.charAt(i)));
         }
-        // Pendiente: conectar aquí el guardado único de esta partida en historial.txt.
-        // Este método se llama al terminar; las teclas posteriores se ignoran.
+        // Solo llegamos aquí en la jugada que termina la partida.
+        // Las teclas posteriores se ignoran; Historial y Nueva Partida no llaman a este método.
+        try {
+            manejoDatos.guardarPartida(modelo.getNombreJugador(), palabraSecreta, resultado, modelo.getErrores());
+        } catch (IOException excepcion) {
+            // El resultado y las casillas permanecen visibles aunque falle el guardado.
+            lblMensaje.setText(excepcion.getMessage());
+            excepcion.printStackTrace();
+        }
     }
 
     @FXML
     private void verHistorial() {
-        lblMensaje.setText("El historial se implementará en la siguiente etapa.");
+        Alert aviso = new Alert(Alert.AlertType.INFORMATION);
+        aviso.initOwner(btnHistorial.getScene().getWindow());
+        aviso.setTitle("Historial de partidas");
+        aviso.setHeaderText(null);
+        try {
+            String historial = manejoDatos.leerHistorial();
+            if (historial.trim().isEmpty()) {
+                aviso.setContentText("No hay partidas guardadas.");
+            } else {
+                TextArea textoHistorial = new TextArea(historial);
+                textoHistorial.setEditable(false);
+                textoHistorial.setPrefRowCount(10);
+                textoHistorial.setPrefColumnCount(45);
+                aviso.getDialogPane().setContent(textoHistorial);
+                aviso.setResizable(true);
+            }
+        } catch (IOException excepcion) {
+            aviso.setAlertType(Alert.AlertType.ERROR);
+            aviso.setContentText(excepcion.getMessage());
+            excepcion.printStackTrace();
+        }
+        aviso.showAndWait();
         if (modelo != null && modelo.isPartidaActiva()) {
             hboxCasillas.requestFocus();
         }
