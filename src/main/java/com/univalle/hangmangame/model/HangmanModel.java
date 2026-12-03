@@ -19,9 +19,26 @@ public class HangmanModel {
 
     public void iniciarPartida(String nombreJugador, String palabraSecreta) {
 
-        this.nombreJugador = nombreJugador;
-        this.palabraSecreta = palabraSecreta;
-        this.palabraDescubierta = new char[palabraSecreta.length()];
+        if (nombreJugador == null || nombreJugador.trim().isEmpty()
+                || nombreJugador.contains(",")) {
+            throw new IllegalArgumentException("El nombre debe tener contenido y no incluir comas.");
+        }
+
+        if (palabraSecreta == null || palabraSecreta.trim().isEmpty()) {
+            throw new IllegalArgumentException("La palabra secreta no puede estar vacía.");
+        }
+
+        char[] letrasPalabra = palabraSecreta.trim().toCharArray();
+        for (int i = 0; i < letrasPalabra.length; i++) {
+            if (!Character.isLetter(letrasPalabra[i])) {
+                throw new IllegalArgumentException("La palabra secreta debe contener únicamente letras.");
+            }
+            letrasPalabra[i] = Character.toLowerCase(letrasPalabra[i]);
+        }
+
+        this.nombreJugador = nombreJugador.trim();
+        this.palabraSecreta = new String(letrasPalabra);
+        this.palabraDescubierta = new char[this.palabraSecreta.length()];
 
         for (int i = 0; i < palabraDescubierta.length; i++) {
             palabraDescubierta[i] = '_';
@@ -32,6 +49,7 @@ public class HangmanModel {
         this.partidaActiva = true;
     }
 
+    // Retorna -1: inactiva, -2: inválida, -3: usada, 0: error, positivo: apariciones.
     public int manejoLetras(char letra) {
         if (!partidaActiva) {
             return -1;
@@ -62,6 +80,53 @@ public class HangmanModel {
             errores++;
         }
 
+        // La última jugada conserva su resultado, pero bloquea las siguientes.
+        if (verificarVictoria() || verificarDerrota()) {
+            partidaActiva = false;
+        }
+
         return repetidas;
+    }
+
+    public boolean verificarVictoria() {
+        for (int i = 0; i < palabraDescubierta.length; i++) {
+            if (palabraDescubierta[i] == '_') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean verificarDerrota() {
+        return errores >= ERRORES_MAX;
+    }
+
+    public String getNombreJugador() {
+        return nombreJugador;
+    }
+
+    public String getPalabraSecreta() {
+        return palabraSecreta;
+    }
+
+    public char[] getPalabraDescubierta() {
+        // Entregamos una copia para que otra clase no pueda alterar las casillas.
+        char[] copia = new char[palabraDescubierta.length];
+        for (int i = 0; i < palabraDescubierta.length; i++) {
+            copia[i] = palabraDescubierta[i];
+        }
+        return copia;
+    }
+
+    public int getErrores() {
+        return errores;
+    }
+
+    public int getIntentosRestantes() {
+        return ERRORES_MAX - errores;
+    }
+
+    public boolean isPartidaActiva() {
+        return partidaActiva;
     }
 }

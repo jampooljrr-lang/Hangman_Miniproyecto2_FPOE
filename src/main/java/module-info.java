@@ -5,4 +5,6 @@ module com.univalle.hangmangame {
 
     opens com.univalle.hangmangame to javafx.fxml;
     exports com.univalle.hangmangame;
+    exports com.univalle.hangmangame.controller;
+    opens com.univalle.hangmangame.controller to javafx.fxml;
 }

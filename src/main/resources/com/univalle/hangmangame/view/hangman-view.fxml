@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="488.0" prefWidth="680.0" spacing="20.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21.0.6" fx:controller="com.univalle.hangmangame.HelloController">
+<VBox onKeyTyped="#manejarTecla" prefHeight="488.0" prefWidth="680.0" spacing="20.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21.0.6" fx:controller="com.univalle.hangmangame.controller.HangmanController">
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
@@ -28,7 +28,7 @@
       <HBox alignment="CENTER_LEFT" prefHeight="17.0" prefWidth="640.0" spacing="10.0">
          <children>
             <TextField fx:id="txtNombre" prefHeight="54.0" prefWidth="531.0" promptText="Ingresa tu nombre" HBox.hgrow="ALWAYS" />
-            <Button fx:id="btnNuevaPartida" mnemonicParsing="false" prefHeight="26.0" prefWidth="140.0" text="Nueva Partida" />
+            <Button fx:id="btnNuevaPartida" mnemonicParsing="false" onAction="#iniciarNuevaPartida" prefHeight="26.0" prefWidth="140.0" text="Nueva Partida" />
          </children>
       </HBox>
       <VBox alignment="CENTER" prefHeight="220.0" spacing="12.0" style="-fx-border-color: #02a0d9; -fx-border-radius: 10; -fx-background-color: #ffffff; -fx-background-radius: 5;">
@@ -65,7 +65,7 @@
          </children>
       </VBox>
       <Separator prefWidth="200.0" />
-      <Button fx:id="btnHistorial" mnemonicParsing="false" text="Ver Historial">
+      <Button fx:id="btnHistorial" mnemonicParsing="false" onAction="#verHistorial" text="Ver Historial">
          <font>
             <Font size="14.0" />
          </font>
